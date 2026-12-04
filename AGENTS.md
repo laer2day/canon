@@ -14,6 +14,12 @@ People, assistive technology, analytics, tests and agents must all resolve the s
 
 If a change would make two places hold the same name that must be edited separately, it is drifting from the north star.
 
+## From non-canon to canon
+
+The standard path for any digital surface (or set of surfaces) is the derivation engine at `spec/derivation/`. It assesses source code and uses pre-existing analytics instrumentation as guardrails and recommendations. It produces a proposal and a draft CardinalCollege. A human reviews it; `validate-canon.mjs` must print `VALID` before it is a Canon. Destination plugins consume the finished CardinalCollege. They do not derive it.
+
+After web and mobile, the next frontier is the agentic surface: nDOM instructions and guidance, the same web notations, and MCP capabilities whose tools are the notations, so any agent that visits the property can interact by Canon. The surface contract and the MCP scaffold are the start of that path. It is not finished.
+
 ## The picture
 
 ```
@@ -58,6 +64,7 @@ Three layers, never merged: **cardinal** (a notation, immutable once published),
 | `spec/canon.schema.json` | normative schema for a CardinalCollege |
 | `spec/cardinal-colleges/` | CardinalColleges (`meridian.json` is a non-normative example) |
 | `spec/surfaces/`, `spec/conformance/` | surface fragments, fixtures, expected resolutions |
+| `spec/derivation/` | derivation engine: propose a CardinalCollege from source and existing instrumentation |
 | `STATUS.md` | where the project stands and what is left; read this to start a session (it ages: re-check before relying on it) |
 | `spec/GLOSSARY.md` | the project's words in plain language (notation, cardinal, instance, binding and more); start here if a term is unfamiliar (draft, non-normative) |
 | `spec/SURFACE-CONTRACT.md` | the watermark: how a surface declares it is canon-governed, and how a visiting agent treats that claim (draft, non-normative) |
@@ -65,7 +72,7 @@ Three layers, never merged: **cardinal** (a notation, immutable once published),
 | `spec/property-enrichment.md` | companion draft 0.1 for property contracts (non-normative; not part of spec 0.3) |
 | `spec/property-contracts/` | sibling property contracts (`meridian.json` is the example) |
 | `spec/personas/` | one directory per persona, versioned apart from the spec; `orchestrator.mjs` assigns jobs by file |
-| `spec/mcp/` | scaffold that scans a tree and writes persona jobs. Drift sources are facts. Not a live vendor client |
+| `spec/mcp/` | scaffold that scans a tree and writes persona jobs. Drift sources are facts. Start of the agentic surface. Not a live vendor client |
 | `spec/plugins/<id>/` | one directory per plugin: `plugin.json`, a `check` entry point, its docs |
 | `scripts/validate-canon.mjs` | validates a CardinalCollege against the schema and the rule checker |
 | `runtime/` | live-surface checker (fail-closed) |
@@ -88,8 +95,8 @@ node spec/plugins/fullstory/check.mjs      # currently a stub: must exit 2, neve
 
 This section ages. Verify against the repo before acting on any line.
 
-- **Built:** the spec (draft 0.3), the schema, one example CardinalCollege, a conformance suite, a runtime checker, a plugin contract (draft 0.2) with a manifest schema, a Fullstory manifest, a non-normative property-enrichment companion with an Amplitude plugin whose static check is implemented, a persona directory (`spec/personas/`, version 0.1.0, independent of the spec) with an orchestrator that assigns by file, and an MCP scaffold (`spec/mcp/`) that turns a scan into those jobs. The companion, the personas, and the MCP server are not part of spec 0.3. The Amplitude plugin has not been run against Amplitude. The MCP adoption level is design-class. Drift detection was tested on fixtures only.
-- **Not built:** plugin discovery (how a surface declares a plugin), a common runner that calls each plugin's check, the notation-to-label mapping format, a generator that derives Fullstory element names or `data-fs-properties-schema` from a CardinalCollege, and a Fullstory drift check. The Fullstory plugin's `check.mjs` is a **stub**. The Fullstory plugin is **not in operation**. The Amplitude plugin derives track payloads from a property contract; that derivation was not run against Amplitude.
+- **Built:** the spec (draft 0.3), the schema, one example CardinalCollege, a conformance suite, a runtime checker, a plugin contract (draft 0.2) with a manifest schema, a derivation engine (`spec/derivation/`) that proposes a CardinalCollege from source and existing instrumentation, a Fullstory manifest, a non-normative property-enrichment companion with an Amplitude plugin and a Quantum Metric plugin whose static checks are implemented, a persona directory (`spec/personas/`, version 0.1.0, independent of the spec) with an orchestrator that assigns by file, and an MCP scaffold (`spec/mcp/`) that turns a scan into those jobs. The companion, the personas, and the MCP server are not part of spec 0.3. The Amplitude and Quantum Metric plugins have not been run against their vendors. The MCP adoption level is design-class. Drift detection was tested on fixtures only. The derivation engine is a first pass; it produces a proposal, not a finished Canon.
+- **Not built:** plugin discovery (how a surface declares a plugin), a common runner that calls each plugin's check, the notation-to-label mapping format, a generator that derives Fullstory element names or `data-fs-properties-schema` from a CardinalCollege, and a Fullstory drift check. The Fullstory plugin's `check.mjs` is a **stub**. The Fullstory plugin is **not in operation**. The agentic surface (nDOM guidance + web notations + MCP capabilities) is the next frontier after web and mobile; only the surface contract and the MCP scaffold exist today.
 - **The proof case** is the CarGo demo app (web, iOS, Android) as one multi-modal CardinalCollege. Its CardinalCollege does not exist yet. A plugin must be hardened against a real CardinalCollege before it is applied to a real surface.
 - **Fullstory claims are untested.** The plugin's `plugin.json` lists each claim with its evidence class. None is `tested`. Whether a rename preserves history, whether a Compose element can be named, whether the Fullstory name should equal the notation, and whether a property contract should become `data-fs-properties-schema` are open. The last of those is design, written in `spec/plugins/fullstory/property-schema.md`.
 
@@ -98,3 +105,4 @@ This section ages. Verify against the repo before acting on any line.
 - Edit a surface repo, push, deploy, or call a vendor system as a side effect of canon work without being asked in the current conversation.
 - Put an org's element definitions, user data or secrets in this repo. It is public.
 - Describe the plugin as live, the drift check as working, or a derived name as verified, unless you have just run the check that shows it.
+- Treat a derivation-engine draft as a finished Canon. Review and validation are required.
