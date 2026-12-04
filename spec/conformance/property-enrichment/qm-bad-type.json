@@ -1,0 +1,13 @@
+{
+  "id": "qm-bad-type",
+  "payload": {
+    "id": null,
+    "flags": 0,
+    "value": "meridian.card.plan",
+    "attrs": {
+      "canon": "meridian@0.1.0",
+      "canon_element": "meridian.card.plan",
+      "price": "99"
+    }
+  }
+}
