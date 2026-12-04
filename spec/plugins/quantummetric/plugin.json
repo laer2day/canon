@@ -6,7 +6,8 @@
   "platforms": ["web"],
   "check": {
     "entry": "check.mjs",
-    "status": "stub"
+    "status": "implemented",
+    "layers": ["static"]
   },
   "claims": [
     {
@@ -37,12 +38,17 @@
     {
       "text": "A Canon plugin can derive a mapping from cardinal notation to a pre-registered Quantum Metric event id and a payload shape, then emit sendEvent calls. The mapping is generated; event ids themselves are registered in the Quantum Metric UI.",
       "evidence": "design",
-      "where": "This plugin's intended architecture. Not implemented."
+      "where": "This plugin's intended architecture. The derive step produces the provisioning list and the runtime map. Event-id registration is not automated."
     },
     {
       "text": "Custom JavaScript injected into Quantum Metric configuration is a supported way to call sendEvent on interaction. This is the enrichment path used by Crate & Barrel for non-auto-captured behavior.",
       "evidence": "observed",
       "where": "Crate & Barrel script contains explicit paste-into-QM-JS-configuration snippets that call QuantumMetricAPI.sendEvent."
+    },
+    {
+      "text": "An excluded property is refused: eventPayload omits it and records privacy-excluded, and the static check exits 1 when a payload still contains it.",
+      "evidence": "tested",
+      "where": "spec/conformance/property-enrichment/qm-bad-excluded.json, scripts/quantummetric-plugin.test.mjs. The mapping is this plugin's rule. It was not sent to Quantum Metric."
     }
   ]
 }
