@@ -3,7 +3,7 @@
 **Status:** Draft, non-normative. Does not change the specification.
 **Job:** assess a digital property (or a set of services) and propose a CardinalCollege from source code and existing analytic instrumentation.
 
-This is stage 1 of a migration. Destination plugins (Quantum Metric, Amplitude, PostHog, etc.) are stage 2. They consume a finished CardinalCollege. They do not derive one.
+This is the standard path from non-canon to canon. It should be run whenever a digital surface, or a set of surfaces, is being brought under a CardinalCollege. Destination plugins (Quantum Metric, Amplitude, PostHog, etc.) are stage 2. They consume a finished CardinalCollege. They do not derive one.
 
 ## What the engine does
 
@@ -18,6 +18,14 @@ From that evidence it produces a **proposal**, not a CardinalCollege:
 - a confidence and a reason for each recommendation;
 - flags for things that should not become cardinals (personal data, ephemeral lists, pure layout);
 - a draft CardinalCollege that a human can edit and then validate.
+
+## Multi-surface
+
+A product that ships on web, iOS and Android is assessed together. One prefix, one CardinalCollege. The same entity carries the same instance id on every surface. Run the engine over each surface's source, then reconcile the recommendations into one college. A notation that appears on one surface and not another is either a real difference or a gap; decide which and record it.
+
+## After web and mobile
+
+Once the CardinalCollege covers web and mobile, the next frontier is the agentic surface. An agent that visits the property should be able to use Canon without rediscovering the surface. That surface is powered by nDOM instructions and guidance, the same web notations the surface already emits, and MCP capabilities whose tools are the notations. The surface contract and the MCP scaffold are the start of that path. They are not finished.
 
 ## What it does not do
 
