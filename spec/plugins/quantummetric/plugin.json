@@ -2,53 +2,58 @@
   "plugin": "quantummetric",
   "contract": "0.2",
   "vendor": "Quantum Metric",
-  "derives": ["event-definition", "event-payload", "session-variable"],
-  "platforms": ["web"],
+  "derives": ["event-definition", "event-payload", "session-variable", "client-helper", "data-layer-writer"],
+  "platforms": ["web", "ios", "android"],
   "check": {
     "entry": "check.mjs",
     "status": "implemented",
-    "layers": ["static"]
+    "layers": ["static", "live"]
   },
   "claims": [
     {
-      "text": "QuantumMetricAPI.sendEvent(id, flags, value, attrs) is the public client method for firing a pre-registered event. An unregistered positive id is rejected as unsupported_event.",
+      "text": "QuantumMetricAPI.sendEvent(id, flags, value, attrs) is the public client method for firing a pre-registered event on web. An unregistered positive id is rejected as unsupported_event.",
       "evidence": "observed",
-      "where": "Crate & Barrel recording script (cdn.quantummetric.com/qscripts/quantum-crateandbarrel.js), sendEvent implementation and call sites. Not confirmed against Quantum Metric documentation."
+      "where": "Crate & Barrel recording script. Not confirmed against Quantum Metric documentation."
     },
     {
       "text": "Event ids must be registered in the Quantum Metric platform UI before a session can fire them. There is no public client-side registration API.",
       "evidence": "documented",
-      "where": "Quantum Metric support documentation (Settings > Events) and observed behavior in production scripts. Not tested by this plugin."
+      "where": "Quantum Metric support documentation (Settings > Events). Not tested by this plugin."
     },
     {
-      "text": "Production Quantum Metric deployments commonly enrich events by reading a structured object such as window.digitalData, window.dataLayer, or an equivalent. These objects are customer-specific CEDDL or tag-manager artifacts, not a Quantum Metric requirement.",
+      "text": "Production Quantum Metric deployments commonly enrich events by reading a structured object such as window.digitalData or window.dataLayer. These are customer-specific, not a Quantum Metric requirement.",
       "evidence": "observed",
-      "where": "Home Depot event analysis and Crate & Barrel recording script. verboseDataLayerPaths in the QM script lists several common roots."
+      "where": "Home Depot event analysis and Crate & Barrel recording script."
     },
     {
-      "text": "Selectors appearing in Quantum Metric event configurations are used for value extraction (closest/querySelector + text or attribute), not as stable identity anchors.",
+      "text": "Selectors in Quantum Metric event configurations are used for value extraction, not as stable identity anchors.",
       "evidence": "observed",
-      "where": "Home Depot selector analysis (105 unique selectors, zero selector-based events) and Crate & Barrel lastClicked.closest patterns."
+      "where": "Home Depot selector analysis and Crate & Barrel lastClicked.closest patterns."
     },
     {
-      "text": "Quantum Metric has no client-side equivalent of Fullstory's data-fs-element for binding a stable identity to a specific DOM node that the platform then resolves.",
+      "text": "Quantum Metric has no client-side equivalent of Fullstory's data-fs-element for binding a stable identity to a specific DOM node.",
       "evidence": "observed",
-      "where": "Inspection of the Crate & Barrel recording script and Quantum Metric public API surface. Design claim relative to Fullstory."
+      "where": "Inspection of the Crate & Barrel recording script and Quantum Metric public API surface."
     },
     {
-      "text": "A Canon plugin can derive a mapping from cardinal notation to a pre-registered Quantum Metric event id and a payload shape, then emit sendEvent calls. The mapping is generated; event ids themselves are registered in the Quantum Metric UI.",
-      "evidence": "design",
-      "where": "This plugin's intended architecture. The derive step produces the provisioning list and the runtime map. Event-id registration is not automated."
-    },
-    {
-      "text": "Custom JavaScript injected into Quantum Metric configuration is a supported way to call sendEvent on interaction. This is the enrichment path used by Crate & Barrel for non-auto-captured behavior.",
-      "evidence": "observed",
-      "where": "Crate & Barrel script contains explicit paste-into-QM-JS-configuration snippets that call QuantumMetricAPI.sendEvent."
-    },
-    {
-      "text": "An excluded property is refused: eventPayload omits it and records privacy-excluded, and the static check exits 1 when a payload still contains it.",
+      "text": "This plugin derives a provisioning list and a runtime map from a CardinalCollege plus a property contract, generates a web client helper, and accepts registered event ids via applyEventIds.",
       "evidence": "tested",
-      "where": "spec/conformance/property-enrichment/qm-bad-excluded.json, scripts/quantummetric-plugin.test.mjs. The mapping is this plugin's rule. It was not sent to Quantum Metric."
+      "where": "spec/plugins/quantummetric/derive.mjs, scripts/quantummetric-plugin.test.mjs. Not sent to Quantum Metric."
+    },
+    {
+      "text": "An excluded property is refused and the static check exits 1 when a payload still contains it.",
+      "evidence": "tested",
+      "where": "spec/conformance/property-enrichment/qm-bad-excluded.json and related fixtures."
+    },
+    {
+      "text": "Native iOS and Android Quantum Metric SDKs use the same event-id model as web. Exact sendEvent signatures are not confirmed by this plugin.",
+      "evidence": "design",
+      "where": "Prior public SDK descriptions. mobileHelper emits sketches only. Confirm before relying."
+    },
+    {
+      "text": "If Quantum Metric exposes an admin API for event registration, the provisioning step can call it without changing the derive or the runtime map shape.",
+      "evidence": "design",
+      "where": "No public admin API was found. The plugin leaves a clear extension point."
     }
   ]
 }
