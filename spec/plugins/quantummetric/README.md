@@ -4,6 +4,7 @@
 **Applies to:** web, iOS and Android surfaces that emit a canon and also run Quantum Metric.
 **Manifest:** [plugin.json](plugin.json). Each claim about Quantum Metric carries an evidence class. A `design` claim is not established.
 **Contract:** [../CONTRACT.md](../CONTRACT.md) (draft 0.2).
+**Test migration:** [MIGRATION.md](MIGRATION.md). A Quantum Metric engineer can pull this repository and run a dry-run migration without a Quantum Metric account.
 
 Canon names the part. Quantum Metric records events. This plugin derives the events from the CardinalCollege so the two do not become a second vocabulary that must be kept in step by hand.
 
@@ -26,6 +27,8 @@ From a CardinalCollege plus a property contract, `derive.mjs` produces:
 - mobile emission sketches (`mobileHelper`) for iOS and Android.
 
 Identity keys `canon`, `canon_element` and `canon_instance` are added by the plugin. They are not contract properties.
+
+`migrate.mjs` runs the derive and writes the artifacts a Quantum Metric engineer needs for a test migration. See [MIGRATION.md](MIGRATION.md).
 
 ## 3. Event-id round-trip
 
