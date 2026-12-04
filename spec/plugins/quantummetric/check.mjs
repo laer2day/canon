@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // Quantum Metric plugin static check. No network, no Quantum Metric account.
 //
-//   node spec/plugins/quantummetric/check.mjs --college <cardinalcollege.json> --contract <property-contract.json> [--fixture <payload.json>]
+//   node spec/plugins/quantummetric/check.mjs --college <cardinalcollege.json> --contract <property-contract.json> [--fixture <payload.json>] [--mapping <ids.json>] [--live]
 //
 // Exit 0: ran, the contract derives, and (when a fixture is given) the payload matches it.
-// Exit 1: ran, and found drift: schema, unknown notation, excluded property emitted, hand-authored name, bad type.
-// Exit 2: did not run (missing or unreadable input, or a pre-0.3 college). 2 is never a pass.
+// Exit 1: ran, and found drift.
+// Exit 2: did not run. 2 is never a pass.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
-import { auditPayload, derive, eventPayload } from "./derive.mjs";
+import { auditPayload, derive, eventPayload, applyEventIds, liveLayerLimits } from "./derive.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
@@ -18,6 +18,9 @@ const root = join(here, "..", "..", "..");
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
+}
+function has(name) {
+  return process.argv.includes(`--${name}`);
 }
 function notRun(msg) {
   process.stderr.write(`quantummetric check did not run: ${msg}\n`);
@@ -27,7 +30,9 @@ function notRun(msg) {
 const collegePath = arg("college");
 const contractPath = arg("contract");
 const fixturePath = arg("fixture");
-if (!collegePath || !contractPath) notRun("usage: --college <cardinalcollege.json> --contract <property-contract.json> [--fixture <payload.json>]");
+const mappingPath = arg("mapping");
+const live = has("live");
+if (!collegePath || !contractPath) notRun("usage: --college <cardinalcollege.json> --contract <property-contract.json> [--fixture <payload.json>] [--mapping <ids.json>] [--live]");
 
 function load(path, label) {
   try {
@@ -60,13 +65,18 @@ if (findings.length === 0) {
   for (const err of derived.errors) findings.push(err);
 }
 
+if (findings.length === 0 && mappingPath) {
+  const mapping = load(mappingPath, "mapping");
+  const result = applyEventIds(derived, mapping);
+  for (const err of result.errors) findings.push(err);
+}
+
 if (findings.length === 0 && fixturePath) {
   const fixture = load(fixturePath, "fixture");
   const payload = fixture.payload ?? fixture;
   for (const finding of auditPayload(derived, payload)) findings.push(finding);
 }
 
-// Default path, no fixture: prove the excluded class is refused on the contract itself.
 if (findings.length === 0 && !fixturePath) {
   for (const row of derived.refusals) {
     const built = eventPayload(derived, {
@@ -84,12 +94,13 @@ if (findings.length === 0 && !fixturePath) {
 
 const report = {
   plugin: "quantummetric",
-  layer: "static",
+  layer: live ? "live" : "static",
   college: `${college.prefix}@${college.version}`,
   pass: findings.length === 0,
   refusals: derived ? derived.refusals : [],
   provisioningCount: derived ? derived.provisioning.length : 0,
   findings,
 };
+if (live) report.liveLimits = liveLayerLimits();
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 process.exit(findings.length ? 1 : 0);
