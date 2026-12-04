@@ -1,16 +1,24 @@
-# Test migration: FullStory to Quantum Metric via Canon
+# Applying the Quantum Metric plugin
 
 **Audience:** a Quantum Metric engineer who has never used Canon.
-**Goal:** pull this repository, run a dry-run migration, and produce the artifacts needed to register events and instrument a test surface.
+**Goal:** given a finished CardinalCollege, produce the artifacts needed to register events and instrument a test surface.
 **Status:** Draft, non-normative. Does not change the specification.
 
-Canon is the intermediate layer. FullStory names are not translated directly into Quantum Metric event ids. They are first turned into cardinals; the Quantum Metric plugin then derives events from those cardinals.
+## Boundary
+
+This plugin does not migrate from FullStory, Amplitude, or any other platform. It does not turn existing element names into cardinals.
+
+A migration has two stages, and only the second is this plugin's job:
+
+1. **Derive the Canon.** Assess the digital experience. Inventory existing instrumentation for whatever analytics platform is in use. Derive a CardinalCollege from the source code and that inventory. This is the job of a migration utility (or a human following a migration process). It is not the job of any destination plugin.
+2. **Apply a destination plugin.** Once the Canon exists, the Quantum Metric plugin (or any other plugin) derives its vendor artifacts from the CardinalCollege and the property contract.
+
+FullStory element names are not cardinals. They are one possible input to stage 1.
 
 ## What you need
 
-- Node.js (the repository already uses it).
+- Node.js.
 - A CardinalCollege and a property contract. The repository includes an example: `spec/cardinal-colleges/meridian.json` and `spec/property-contracts/meridian.json`.
-- Optional: a FullStory inventory file (see `examples/fullstory-inventory.example.json`).
 - Access to a Quantum Metric org where you can create events in Settings → Events. The dry run does not require this.
 
 ## Dry run (no Quantum Metric account)
@@ -21,7 +29,6 @@ From the repository root:
 node spec/plugins/quantummetric/migrate.mjs \
   --college spec/cardinal-colleges/meridian.json \
   --contract spec/property-contracts/meridian.json \
-  --inventory spec/plugins/quantummetric/examples/fullstory-inventory.example.json \
   --out artifacts/quantum-migration
 ```
 
@@ -66,13 +73,9 @@ A clean mapping exits 0. Bad ids exit 1.
 
 The static check in this repository does not call Quantum Metric. A real session is the only proof the event fired.
 
-## From a FullStory inventory
-
-The inventory example lists legacy `data-fs-element` names. Canon does not automatically map those names to cardinals. A person must decide the notation for each legacy name (see the FullStory retrofit guide for the inventory and cutover steps). Once the CardinalCollege exists, the Quantum Metric side is the dry run above.
-
 ## What this does not claim
 
-- Existing FullStory dashboards survive the move. That is a FullStory question, not a Quantum Metric one.
+- That a Canon has been derived from a customer's source or from their existing instrumentation. That is stage 1, and it is not done here.
 - Mobile SDK method signatures are confirmed. The sketches are design-class.
 - A data layer is required. Direct `sendEvent` works for any Quantum Metric customer.
 - The plugin registers events for you.
