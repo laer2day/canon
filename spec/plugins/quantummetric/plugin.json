@@ -1,0 +1,48 @@
+{
+  "plugin": "quantummetric",
+  "contract": "0.2",
+  "vendor": "Quantum Metric",
+  "derives": ["event-definition", "event-payload", "session-variable"],
+  "platforms": ["web"],
+  "check": {
+    "entry": "check.mjs",
+    "status": "stub"
+  },
+  "claims": [
+    {
+      "text": "QuantumMetricAPI.sendEvent(id, flags, value, attrs) is the public client method for firing a pre-registered event. An unregistered positive id is rejected as unsupported_event.",
+      "evidence": "observed",
+      "where": "Crate & Barrel recording script (cdn.quantummetric.com/qscripts/quantum-crateandbarrel.js), sendEvent implementation and call sites. Not confirmed against Quantum Metric documentation."
+    },
+    {
+      "text": "Event ids must be registered in the Quantum Metric platform UI before a session can fire them. There is no public client-side registration API.",
+      "evidence": "documented",
+      "where": "Quantum Metric support documentation (Settings > Events) and observed behavior in production scripts. Not tested by this plugin."
+    },
+    {
+      "text": "Production Quantum Metric deployments commonly enrich events by reading a structured object such as window.digitalData, window.dataLayer, or an equivalent. These objects are customer-specific CEDDL or tag-manager artifacts, not a Quantum Metric requirement.",
+      "evidence": "observed",
+      "where": "Home Depot event analysis and Crate & Barrel recording script. verboseDataLayerPaths in the QM script lists several common roots."
+    },
+    {
+      "text": "Selectors appearing in Quantum Metric event configurations are used for value extraction (closest/querySelector + text or attribute), not as stable identity anchors.",
+      "evidence": "observed",
+      "where": "Home Depot selector analysis (105 unique selectors, zero selector-based events) and Crate & Barrel lastClicked.closest patterns."
+    },
+    {
+      "text": "Quantum Metric has no client-side equivalent of Fullstory's data-fs-element for binding a stable identity to a specific DOM node that the platform then resolves.",
+      "evidence": "observed",
+      "where": "Inspection of the Crate & Barrel recording script and Quantum Metric public API surface. Design claim relative to Fullstory."
+    },
+    {
+      "text": "A Canon plugin can derive a mapping from cardinal notation to a pre-registered Quantum Metric event id and a payload shape, then emit sendEvent calls. The mapping is generated; event ids themselves are registered in the Quantum Metric UI.",
+      "evidence": "design",
+      "where": "This plugin's intended architecture. Not implemented."
+    },
+    {
+      "text": "Custom JavaScript injected into Quantum Metric configuration is a supported way to call sendEvent on interaction. This is the enrichment path used by Crate & Barrel for non-auto-captured behavior.",
+      "evidence": "observed",
+      "where": "Crate & Barrel script contains explicit paste-into-QM-JS-configuration snippets that call QuantumMetricAPI.sendEvent."
+    }
+  ]
+}
